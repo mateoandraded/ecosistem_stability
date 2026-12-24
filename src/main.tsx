@@ -6,9 +6,6 @@ import {
   ArrowUpRight,
   Brain,
   CaretRight,
-  GithubLogo,
-  Graph,
-  Leaf,
   Pause,
   Play,
   Plus,
@@ -29,6 +26,7 @@ import { predict } from './gnn.ts'
 import trained from './model.json'
 import { Chart, colors, glyphs, Network } from './visuals.tsx'
 import './style.css'
+import './lab.css'
 import { Farm } from './Farm'
 
 type Editor = 'species' | 'edge' | 'method'
@@ -37,10 +35,10 @@ const percentage = (value: number) =>
     style: 'percent',
     maximumFractionDigits: 1,
   }).format(value)
-const repo = 'https://github.com/mateoandraded/ecosistem_stability'
 
 function App() {
-  const [game, setGame] = useState(true)
+  const [labOpen, setLabOpen] = useState(false)
+  const labDialog = useRef<HTMLDialogElement>(null)
   const [scenario, setScenario] = useState('Bosque andino')
   const [world, setWorld] = useState<World>(presets[scenario])
   const [tick, setTick] = useState(0)
@@ -102,6 +100,12 @@ function App() {
     worker.postMessage(world)
     return () => worker.terminate()
   }, [world, computing])
+
+  useEffect(() => {
+    const panel = labDialog.current!
+    if (labOpen && !panel.open) panel.showModal()
+    if (!labOpen && panel.open) panel.close()
+  }, [labOpen])
 
   function update(next: World) {
     setWorld(next)
@@ -189,89 +193,62 @@ function App() {
 
   return (
     <>
-      {game ? (
-        <Farm
-          snapshot={history[tick]}
-          reroll={() => {
-            setSeed(seed + 1)
-            setStep(0)
-            setPlaying(true)
-          }}
-          world={world}
-          frames={frames}
-          step={step}
-          score={score}
-          playing={playing}
-          scenario={scenario}
-          changeScenario={(name) => {
-            setScenario(name)
-            select('')
-            update(presets[name])
-          }}
-          update={update}
-          seek={(day) => {
-            setPlaying(false)
-            setStep(day)
-          }}
-          toggle={() => {
-            if (step === horizon) setStep(0)
-            setPlaying(!playing)
-          }}
-          lab={() => {
-            setPlaying(false)
-            setGame(false)
-          }}
-          info={() => open('method')}
-          edit={(id) => {
-            setPlaying(false)
-            select(id)
-            open('species')
-          }}
-        />
-      ) : (
-        <>
-          <button
-            className="back-game primary-button"
-            onClick={() => setGame(true)}
-          >
-            Volver al valle
-          </button>
-          <header className="top">
-            <div className="wrap top-inner">
-              <a className="brand" href="./">
-                <span>
-                  <Leaf size={21} weight="fill" />
-                </span>{' '}
-                ecosistema<span className="brand-dot">.</span>
-              </a>
-              <a className="repo" href={repo}>
-                <GithubLogo size={19} /> <span>Código fuente</span>
-                <ArrowUpRight size={13} />
-              </a>
-            </div>
-          </header>
-          <main className="wrap">
-            <section className="intro">
-              <div>
-                <p className="eyebrow">
-                  <span /> LABORATORIO DE ECOLOGÍA COMPUTACIONAL
-                </p>
-                <h1>
-                  Explora un ecosistema<span>.</span>
-                </h1>
-                <p className="subtitle">
-                  Conecta especies, altera el equilibrio y observa cómo
-                  evoluciona la red.
-                </p>
-              </div>
+      <Farm
+        snapshot={history[tick]}
+        reroll={() => {
+          setSeed(seed + 1)
+          setStep(0)
+          setPlaying(true)
+        }}
+        world={world}
+        frames={frames}
+        step={step}
+        score={score}
+        playing={playing}
+        scenario={scenario}
+        changeScenario={(name) => {
+          setScenario(name)
+          select('')
+          update(presets[name])
+        }}
+        update={update}
+        seek={(day) => {
+          setPlaying(false)
+          setStep(day)
+        }}
+        toggle={() => {
+          if (step === horizon) setStep(0)
+          setPlaying(!playing)
+        }}
+        lab={() => {
+          setPlaying(false)
+          setLabOpen(true)
+        }}
+        info={() => open('method')}
+        edit={(id) => {
+          setPlaying(false)
+          select(id)
+          open('species')
+        }}
+      />
+      <dialog
+        ref={labDialog}
+        className="valley-lab"
+        aria-labelledby="lab-title"
+        onClose={() => setLabOpen(false)}
+      >
+        {labOpen && (
+          <>
+            <header className="lab-header">
+              <h1 id="lab-title">Laboratorio del valle</h1>
               <label className="scenario">
                 ESCENARIO
                 <select
                   value={scenario}
-                  onChange={(e) => {
-                    setScenario(e.target.value)
+                  onChange={(event) => {
+                    setScenario(event.target.value)
                     select('')
-                    update(presets[e.target.value])
+                    update(presets[event.target.value])
                   }}
                 >
                   {Object.keys(presets).map((name) => (
@@ -279,15 +256,20 @@ function App() {
                   ))}
                 </select>
               </label>
-            </section>
+              <button
+                className="icon-button lab-close"
+                aria-label="Volver al valle"
+                onClick={() => setLabOpen(false)}
+              >
+                <X size={20} />
+              </button>
+            </header>
             <div className="layout">
               <div className="primary">
                 <section className="board">
                   <div className="board-head">
                     <div>
-                      <p className="eyebrow">
-                        <Graph size={15} /> GRAFO DIRIGIDO
-                      </p>
+                      <p className="eyebrow">G = (V, E, W)</p>
                       <h2>Red trófica</h2>
                     </div>
                     <span className="step">
@@ -307,7 +289,7 @@ function App() {
                         {role}
                       </span>
                     ))}
-                    <small>Consumidor → alimento</small>
+                    <small>i → j · Consumidor i, recurso j</small>
                   </div>
                 </section>
                 <section className="timeline">
@@ -503,11 +485,14 @@ function App() {
                 </section>
               </aside>
             </div>
-          </main>
-          <footer className="wrap">Ecosistema · Simulación educativa</footer>
-        </>
-      )}
-      <dialog ref={dialog} onClose={() => setEditor(undefined)}>
+          </>
+        )}
+      </dialog>
+      <dialog
+        ref={dialog}
+        className="valley-editor"
+        onClose={() => setEditor(undefined)}
+      >
         {editor && (
           <>
             <div className="section-head">

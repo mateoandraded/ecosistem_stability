@@ -1,0 +1,127 @@
+.valley-lab {
+  box-sizing: border-box;
+  width: min(1120px, calc(100% - 32px));
+  max-height: min(850px, calc(100% - 48px));
+  overflow: auto;
+  padding: 18px;
+  color: #f5f9ed;
+  color-scheme: dark;
+  border: 1px solid #e8f8db82;
+  border-radius: 26px;
+  background: linear-gradient(145deg, #263e30c9, #102622e8);
+  backdrop-filter: blur(16px) saturate(135%);
+  box-shadow:
+    inset 0 1px #fff5,
+    0 20px 72px #061a1766;
+}
+.valley-lab::backdrop {
+  background: #0a211837;
+}
+.lab-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.lab-header h1 {
+  margin: 0 auto 0 0;
+  font:
+    700 clamp(21px, 4vw, 33px)/1.15 'Baloo 2 Variable',
+    sans-serif;
+}
+.valley-lab .scenario {
+  min-width: 0;
+  color: #e1eedd;
+}
+.valley-lab .board,
+.valley-lab .timeline,
+.valley-lab .inventory,
+.valley-lab .insight {
+  color: inherit;
+  border: 1px solid #e7ffdf38;
+  border-radius: 18px;
+  background: #efffe914;
+  box-shadow: inset 0 1px #fff2;
+}
+.valley-lab .network {
+  background-color: #122a25a3;
+  background-image:
+    linear-gradient(#c9edd215 1px, transparent 1px),
+    linear-gradient(90deg, #c9edd215 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.node-symbol,
+.edge-weight {
+  font: 20px var(--mono);
+}
+.edge-weight {
+  font-size: 14px;
+  fill: #efffd6;
+  paint-order: stroke;
+  stroke: #19312a;
+  stroke-width: 5px;
+}
+.valley-lab .section-head small,
+.valley-lab .species-row small,
+.valley-lab .insight p,
+.valley-lab .eyebrow,
+.valley-lab .text-button {
+  color: #dcf1d2;
+}
+.valley-lab .chart text {
+  fill: #e7f7de;
+}
+.valley-lab .chart {
+  padding: 8px;
+  background: #132a21a3;
+  border-radius: 12px;
+}
+.valley-lab .icon-button,
+.valley-lab .row-actions button,
+.valley-lab select {
+  color: #f5f9ed;
+  background: #152f28bc;
+  border-color: #e7ffdf55;
+}
+.valley-lab .icon-button:hover:not(:disabled),
+.valley-lab .row-actions button:hover,
+.valley-lab .species-row:hover,
+.valley-lab .species-row[aria-pressed='true'] {
+  background: #d6f5c337;
+}
+.valley-lab .meter {
+  background: #102721;
+}
+.valley-lab .meter i {
+  background: #b1da85;
+}
+.valley-lab .species-row,
+.valley-lab .edge-row,
+.valley-lab .comparison {
+  border-color: #e7ffdf3d;
+}
+.valley-editor {
+  background: #f2fae9f0;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 14px 50px #071e1966;
+}
+@media (max-width: 600px) {
+  .valley-lab {
+    width: calc(100% - 14px);
+    max-height: calc(100% - 18px);
+    padding: 10px;
+  }
+  .lab-header {
+    gap: 7px;
+  }
+  .lab-header .scenario select {
+    max-width: 135px;
+    font-size: 12px;
+  }
+  .valley-lab .board-foot small {
+    width: 100%;
+  }
+}
+.valley-lab .chart-key {
+  color: #dcf1d2;
+}

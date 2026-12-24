@@ -1,47 +1,156 @@
 import { Leaf, PawPrint, Rabbit } from '@phosphor-icons/react'
 import { roles, type Frame, type Role, type World } from './eco.ts'
 
-export const colors: Record<Role, string> = { Productor: '#a8dc77', Herbívoro: '#f1c479', Carnívoro: '#ee947f' }
-export const glyphs = { Productor: Leaf, Herbívoro: Rabbit, Carnívoro: PawPrint }
+export const colors: Record<Role, string> = {
+  Productor: '#a8dc77',
+  Herbívoro: '#f1c479',
+  Carnívoro: '#ee947f',
+}
+export const glyphs = {
+  Productor: Leaf,
+  Herbívoro: Rabbit,
+  Carnívoro: PawPrint,
+}
 
-export function Network({ world, frame, selected, select }: {
-  world: World; frame: Frame; selected: string; select: (id: string) => void
+export function Network({
+  world,
+  frame,
+  selected,
+  select,
+}: {
+  world: World
+  frame: Frame
+  selected: string
+  select: (id: string) => void
 }) {
-  const points = new Map(roles.flatMap((role, layer) => {
-    const group = world.species.filter(s => s.role === role)
-    return group.map((s, index) => [
-      s.id, { x: 760 * (index + 1) / (group.length + 1), y: 300 - 112 * layer },
-    ] as const)
-  }))
-  return <div className="network">
-    <svg viewBox="0 0 760 365" aria-label="Red trófica dirigida">
-      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="#799385" />
-      </marker></defs>
-      {[76,188,300].map(y => <line className="guide" key={y} x1="26" x2="734" y1={y} y2={y} />)}
-      {world.edges.map(e => {
-        const a = points.get(e.from)!, b = points.get(e.to)!
-        const length = Math.hypot(b.x - a.x,b.y - a.y)
-        const dx = (b.x - a.x) / length, dy = (b.y - a.y) / length
-        return <line key={e.from + ':' + e.to} className={selected === e.from || selected === e.to ? 'edge highlighted' : 'edge'}
-          x1={a.x + dx * 27} y1={a.y + dy * 27} x2={b.x - dx * 32} y2={b.y - dy * 32}
-          strokeWidth={1 + 2 * e.weight} markerEnd="url(#arrow)"><title>Intensidad {e.weight}</title></line>
-      })}
-      {world.species.map(s => {
-        const { x, y } = points.get(s.id)!
-        const Icon = glyphs[s.role]
-        return <g key={s.id} transform={`translate(${x} ${y})`} className="node" role="button" tabIndex={0}
-          aria-label={`Seleccionar ${s.name}`} aria-pressed={selected === s.id} onClick={() => select(s.id)}
-          onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); select(s.id) } }}>
-          <circle r="32" fill="none" stroke={colors[s.role]} opacity={selected === s.id ? .9 : .15} />
-          <circle r="25" fill="#20362c" stroke={colors[s.role]} opacity={frame[s.id] ? 1 : .45} />
-          <Icon x={-13} y={-13} width={26} height={26} color={colors[s.role]} />
-          <text className="node-name" y="46" textAnchor="middle">{s.name.length > 16 ? s.name.slice(0, 15) + '…' : s.name}</text>
-        </g>
-      })}
-    </svg>
-    {!world.species.length && <p className="empty">Agrega una especie para empezar.</p>}
-  </div>
+  const subscripts = '₀₁₂₃₄₅₆₇₈₉'
+  const points = new Map(
+    roles.flatMap((role, layer) => {
+      const group = world.species.filter((s) => s.role === role)
+      return group.map(
+        (s, index) =>
+          [
+            s.id,
+            {
+              x: (760 * (index + 1)) / (group.length + 1),
+              y: 300 - 112 * layer,
+            },
+          ] as const,
+      )
+    }),
+  )
+  return (
+    <div className="network">
+      <svg viewBox="0 0 760 365" aria-label="Red trófica dirigida">
+        <defs>
+          <marker
+            id="arrow"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto-start-reverse"
+          >
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#799385" />
+          </marker>
+        </defs>
+        {[76, 188, 300].map((y) => (
+          <line className="guide" key={y} x1="26" x2="734" y1={y} y2={y} />
+        ))}
+        {world.edges.map((e) => {
+          const a = points.get(e.from)!,
+            b = points.get(e.to)!
+          const length = Math.hypot(b.x - a.x, b.y - a.y)
+          const dx = (b.x - a.x) / length,
+            dy = (b.y - a.y) / length
+          return (
+            <g key={e.from + ':' + e.to}>
+              <line
+                className={
+                  selected === e.from || selected === e.to
+                    ? 'edge highlighted'
+                    : 'edge'
+                }
+                x1={a.x + dx * 27}
+                y1={a.y + dy * 27}
+                x2={b.x - dx * 32}
+                y2={b.y - dy * 32}
+                strokeWidth={1 + 2 * e.weight}
+                markerEnd="url(#arrow)"
+              >
+                <title>Peso wᵢⱼ = {e.weight}</title>
+              </line>
+              {(selected === e.from || selected === e.to) && (
+                <text
+                  className="edge-weight"
+                  x={a.x + (b.x - a.x) * 0.64}
+                  y={a.y + (b.y - a.y) * 0.64 - 8}
+                  textAnchor="middle"
+                >
+                  {e.weight.toFixed(2)}
+                </text>
+              )}
+            </g>
+          )
+        })}
+        {world.species.map((s, index) => {
+          const { x, y } = points.get(s.id)!
+          const symbol =
+            'v' +
+            String(index + 1).replace(
+              /\d/g,
+              (digit) => subscripts[Number(digit)],
+            )
+          return (
+            <g
+              key={s.id}
+              transform={`translate(${x} ${y})`}
+              className="node"
+              role="button"
+              tabIndex={0}
+              aria-label={`Seleccionar ${s.name}`}
+              aria-pressed={selected === s.id}
+              onClick={() => select(s.id)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  select(s.id)
+                }
+              }}
+            >
+              <circle
+                r="32"
+                fill="none"
+                stroke={colors[s.role]}
+                opacity={selected === s.id ? 0.9 : 0.15}
+              />
+              <circle
+                r="25"
+                fill="#20362c"
+                stroke={colors[s.role]}
+                opacity={frame[s.id] ? 1 : 0.45}
+              />
+              <text
+                className="node-symbol"
+                y="7"
+                textAnchor="middle"
+                fill={colors[s.role]}
+              >
+                {symbol}
+              </text>
+              <text className="node-name" y="46" textAnchor="middle">
+                {s.name.length > 16 ? s.name.slice(0, 15) + '…' : s.name}
+              </text>
+            </g>
+          )
+        })}
+      </svg>
+      {!world.species.length && (
+        <p className="empty">Agrega una especie para empezar.</p>
+      )}
+    </div>
+  )
 }
 
 export function Chart({ world, frames, step }: { world: World; frames: Frame[]; step: number }) {

@@ -45,7 +45,10 @@ test('compara escenarios y guarda observaciones en móvil', async ({ page }) => 
   await page.getByRole('button', { name: 'Laboratorio' }).click()
   await page.getByLabel('Reiniciar tiempo').click()
   await expect(page.getByText('6 / 6 sobreviven')).toBeVisible()
-  await page.getByLabel('ESCENARIO').selectOption('Sin productores')
+  await page
+    .getByRole('dialog', { name: 'Laboratorio del valle' })
+    .getByRole('combobox')
+    .selectOption('Sin productores')
   await expect(page.getByText('0 / 6 sobreviven')).toBeVisible()
   await page.getByRole('button', { name: 'Cómo funciona' }).click()
   await page.getByRole('button', { name: 'Etiquetar inestable' }).click()
