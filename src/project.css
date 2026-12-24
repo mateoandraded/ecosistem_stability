@@ -1,0 +1,126 @@
+@import 'katex/dist/katex.min.css';
+@import '@fontsource-variable/outfit';
+:root {
+  font-family: 'Outfit Variable', system-ui, sans-serif;
+  color: #203a2d;
+  background: #f5f7ec;
+  line-height: 1.6;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 1160px;
+  margin: auto;
+  padding: 24px clamp(18px, 5vw, 58px) 64px;
+}
+a {
+  color: #315f46;
+  text-underline-offset: 3px;
+}
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wordmark {
+  font-weight: 800;
+  font-size: 26px;
+  text-decoration: none;
+}
+.wordmark span {
+  color: #507539;
+}
+.play {
+  color: white;
+  background: #264b35;
+  border-radius: 100px;
+  padding: 9px 17px;
+  text-decoration: none;
+}
+.intro {
+  max-width: 740px;
+  margin: 54px 0 42px;
+  font-size: 19px;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(37px, 6.5vw, 73px);
+  letter-spacing: -0.06em;
+  margin: 0 0 20px;
+}
+h2 {
+  font-size: clamp(25px, 3.4vw, 36px);
+  letter-spacing: -0.035em;
+  margin: 0 0 14px;
+}
+h3 {
+  margin-top: 32px;
+  font-size: 22px;
+}
+.spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(20px, 4vw, 48px);
+  padding: 30px 0;
+  border-top: 1px solid #cedccc;
+}
+.gameplay {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+}
+iframe,
+img {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 14px;
+}
+iframe {
+  aspect-ratio: 16 / 9;
+  min-height: 200px;
+  background: #142719;
+}
+figure {
+  margin: 0 0 17px;
+}
+figcaption {
+  margin-top: 6px;
+  font-size: 14px;
+  color: #4e6656;
+}
+article {
+  max-width: 760px;
+  border-top: 1px solid #cedccc;
+  padding-top: 32px;
+}
+article h2:not(:first-child) {
+  margin-top: 44px;
+}
+li {
+  margin-bottom: 8px;
+}
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 10px 0;
+  text-align: left;
+}
+@media (max-width: 720px) {
+  .spread,
+  .gameplay {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .intro {
+    margin-top: 36px;
+  }
+}
