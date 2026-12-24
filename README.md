@@ -1,4 +1,8 @@
-# Ecosistema
+# EcoValle
+
+Elige «Rescate del conejo», selecciona la carta de zanahoria y colócala junto al conejo. Pulsa reproducir para comprobar si llegan todos al día 40. Cada día equivale a un paso del simulador.
+
+Al colocar un consumidor, se conecta al alimento vivo más cercano del nivel inferior. Las especies vecinas del nivel superior que carecen de alimento se conectan a la nueva especie. Las ediciones reinician el tiempo. Desde Laboratorio puedes personalizar todas las conexiones y volver al valle.
 
 Simulador educativo de redes tróficas y redes neuronales de grafos. [Abrir laboratorio](https://mateoandraded.github.io/ecosistem_stability/).
 

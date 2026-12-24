@@ -1,0 +1,425 @@
+.farm {
+  position: relative;
+  height: 100dvh;
+  min-height: 520px;
+  overflow: hidden;
+  background: #aad843 url('./art/farm.png') center/100% 100% no-repeat;
+  font:
+    700 16px/1.15 'Baloo 2 Variable',
+    sans-serif;
+  color: white;
+}
+.farm button {
+  color: inherit;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+}
+.farm .glass {
+  background: linear-gradient(135deg, #30533cc4, #143d3bb5);
+  backdrop-filter: blur(16px) saturate(145%);
+  box-shadow:
+    inset 0 2px 2px #fff5,
+    0 6px 18px #13321938;
+  border: 1px solid #ffffff89;
+  border-radius: 23px;
+  color: white;
+  padding: 16px;
+}
+.farm-top,
+.transport,
+.farm strong,
+.farm .lab-link,
+.cards {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.farm-top {
+  position: absolute;
+  inset: 2.5% 2% auto;
+  justify-content: space-between;
+  z-index: 2;
+}
+.logo {
+  font-weight: 850;
+  font-size: clamp(32px, 4vw, 62px);
+  letter-spacing: -0.06em;
+  color: #fffbe2;
+  paint-order: stroke;
+  -webkit-text-stroke: 0.12em #553212;
+  text-shadow: 0 0.09em #553212;
+  transform: rotate(-4deg);
+}
+.logo span {
+  color: #ffe269;
+}
+.farm-top select.glass,
+.farm .lab-link {
+  font: 700 16px 'Baloo 2 Variable';
+  padding: 8px 16px;
+  cursor: pointer;
+  max-width: 30vw;
+}
+.farm option {
+  color: #143529;
+}
+.clock-panel,
+.farm .prediction,
+.farm .radar {
+  position: absolute;
+  z-index: 2;
+  text-align: left;
+}
+.clock-panel,
+.farm .prediction {
+  top: 26%;
+  width: clamp(166px, 15vw, 228px);
+}
+.clock-panel {
+  left: 2%;
+}
+.farm .prediction {
+  right: 2%;
+}
+.farm strong {
+  font-size: 18px;
+  white-space: nowrap;
+}
+.farm small {
+  font-size: 14px;
+  color: #e2f6d7;
+}
+.farm .prediction b {
+  display: block;
+  font-size: clamp(32px, 3.2vw, 54px);
+  color: #f5ffbb;
+  letter-spacing: -0.045em;
+  margin: 6px 0;
+}
+.prediction span,
+.prediction small {
+  display: block;
+  font-size: 14px;
+}
+.prediction small {
+  border-top: 1px solid #fff6;
+  padding-top: 9px;
+  margin-top: 10px;
+}
+.farm input[type='range'] {
+  margin: 12px 0;
+  accent-color: #ffda56;
+}
+.transport {
+  justify-content: space-between;
+}
+.transport button {
+  display: grid;
+  place-items: center;
+  background: #ffffff27;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 20px;
+}
+.transport .go {
+  width: 46px;
+  height: 46px;
+  background: linear-gradient(#fff27b, #ffb625);
+  box-shadow:
+    0 4px #9a5719,
+    inset 0 2px white;
+  color: #704211;
+}
+.farm button:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+.pasture {
+  position: absolute;
+  inset: 19% max(18%, 178px) 22%;
+  display: grid;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+  place-items: center;
+}
+.sprite {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: url('./art/units.png') 0 0/300% 300% no-repeat;
+  pointer-events: none;
+  clip-path: inset(1% 1% 1% 1%);
+}
+.farm .unit {
+  width: min(11.7vw, 15vh);
+  position: relative;
+  transition: transform 0.2s;
+  filter: drop-shadow(0 5px 3px #3c460654);
+}
+.unit:before {
+  content: '';
+  position: absolute;
+  bottom: 4%;
+  left: 4%;
+  width: 92%;
+  height: 18%;
+  background: #455e0c54;
+  border-radius: 50%;
+  filter: blur(3px);
+}
+.unit:hover {
+  transform: translateY(-5px) scale(1.08);
+}
+.unit.extinct .sprite {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+.tag,
+.mission {
+  white-space: nowrap;
+  background: #273c1cdb;
+  box-shadow: 0 2px 3px #23351938;
+  border: 1px solid #fffff285;
+  border-radius: 30px;
+}
+.tag {
+  font-size: 14px;
+  position: absolute;
+  bottom: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 9px;
+  max-width: 15vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tag b {
+  color: #ffe275;
+  margin-left: 4px;
+}
+.farm .plot {
+  border: 3px dashed #ffffffe0;
+  border-radius: 50%;
+  width: 65%;
+  height: 43%;
+  background: #fff6;
+  color: #497322;
+  display: grid;
+  place-items: center;
+  font-size: 29px;
+}
+.running .unit:not(.extinct) .sprite {
+  animation: bob 1.1s ease-in-out infinite alternate;
+  transform-origin: bottom;
+}
+.running .unit:nth-child(even) .sprite {
+  animation-delay: -0.7s;
+}
+@keyframes bob {
+  to {
+    transform: translateY(-5%) rotate(3deg);
+  }
+}
+.deck {
+  position: absolute;
+  bottom: 2.3%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+}
+.mission {
+  padding: 5px 16px;
+  font-size: 15px;
+}
+.farm .cards {
+  padding: 9px;
+  gap: 6px;
+}
+.cards button {
+  width: min(5.1vw, 8vh);
+  aspect-ratio: 0.88;
+  position: relative;
+  background: linear-gradient(#fff8d0, #ffcc69);
+  border: 2px solid #ffeab3;
+  box-shadow: 0 3px #925526;
+  border-radius: 13px;
+  transition: transform 0.18s;
+}
+.cards .placed {
+  background: #fff4;
+  border-color: #ffffff60;
+  box-shadow: 0 2px #11392666;
+}
+.cards button:hover,
+.cards button[aria-pressed='true'] {
+  transform: translateY(-9px);
+  border-color: white;
+}
+.cards svg {
+  position: absolute;
+  right: -4px;
+  top: -5px;
+  background: #459b32;
+  border-radius: 50%;
+  border: 1px solid white;
+  padding: 1px;
+}
+.farm .radar {
+  left: 2%;
+  bottom: 2.3%;
+  width: 18vw;
+  padding: 12px;
+}
+.radar .chart {
+  background: #f7ffe9de;
+  border-radius: 10px;
+  margin: 7px 0 0;
+  height: 8vh;
+}
+.radar .chart-key {
+  display: none;
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  background: #133b2b88;
+  display: grid;
+  place-items: center;
+  z-index: 5;
+}
+.shade section {
+  width: min(90%, 800px);
+  background: #fffef4;
+  color: #183b29;
+  padding: 20px;
+  border-radius: 22px;
+}
+.back-game {
+  display: block;
+  margin: 10px auto;
+}
+@media (max-width: 1000px) {
+  .farm .glass {
+    padding: 10px;
+  }
+  .farm strong {
+    font-size: 15px;
+  }
+  .farm .radar {
+    width: 19vw;
+  }
+}
+@media (max-width: 800px) and (orientation: portrait) {
+  .farm {
+    background-size: 155% 100%;
+  }
+  .farm-top {
+    top: 1%;
+  }
+  .farm-top select.glass,
+  .farm .lab-link {
+    padding: 6px;
+    font-size: 13px;
+    max-width: 35vw;
+  }
+  .farm .lab-link svg {
+    display: none;
+  }
+  .logo {
+    font-size: 27px;
+  }
+  .clock-panel,
+  .farm .prediction {
+    top: 9%;
+    width: 46%;
+    max-width: 200px;
+  }
+  .farm .prediction b {
+    font-size: 25px;
+    margin: 1px 0;
+  }
+  .prediction span,
+  .prediction small {
+    font-size: 12px;
+  }
+  .prediction small {
+    padding: 2px 0 0;
+    margin-top: 2px;
+  }
+  .transport .go {
+    width: 35px;
+    height: 35px;
+  }
+  .farm input[type='range'] {
+    margin: 5px 0;
+  }
+  .pasture {
+    inset: max(26%, 180px) 2% 29%;
+  }
+  .farm .unit {
+    width: min(20vw, 10vh);
+  }
+  .tag {
+    font-size: 11px;
+    max-width: 24vw;
+    padding: 2px 4px;
+  }
+  .deck {
+    width: 100%;
+    bottom: 1%;
+    gap: 5px;
+  }
+  .farm .cards {
+    gap: 3px;
+    padding: 6px;
+  }
+  .cards button {
+    width: 9.5vw;
+    border-radius: 8px;
+  }
+  .mission {
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+  .farm .radar {
+    bottom: calc(11vw + 60px);
+    width: 38vw;
+    padding: 7px;
+    border-radius: 14px;
+  }
+  .radar .chart {
+    height: 5vh;
+    margin: 2px 0 0;
+  }
+  .farm .radar strong {
+    font-size: 12px;
+  }
+  .farm {
+    min-height: 660px;
+  }
+}
+@media (max-width: 900px) and (orientation: landscape) {
+  .pasture {
+    inset: 18% 20% 23%;
+  }
+  .clock-panel,
+  .farm .prediction {
+    width: 19%;
+  }
+  .farm strong,
+  .prediction span,
+  .prediction small {
+    font-size: 12px;
+  }
+  .farm .prediction b {
+    font-size: 25px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .running .unit .sprite {
+    animation: none !important;
+  }
+}
