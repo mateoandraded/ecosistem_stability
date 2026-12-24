@@ -1,5 +1,5 @@
 import { locations, type Snapshot } from './life'
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import {
   ArrowCounterClockwise,
   Brain,
@@ -22,10 +22,11 @@ import {
   type World,
   type Species,
 } from './eco'
-import { Chart } from './visuals'
+import { Chart as PopulationChart } from './visuals'
 import '@fontsource-variable/baloo-2'
 import './farm.css'
 
+const Chart = memo(PopulationChart)
 const names = [
   'Pajonal',
   'Mortiño',
@@ -236,9 +237,7 @@ export function Farm({
                 }
                 key={'a' + a.id}
                 style={{
-                  left: a.x + '%',
-                  top: (a.y / 66) * 100 + '%',
-                  zIndex: Math.round(a.y) + 2,
+                  transform: `translate3d(${a.x}cqw, ${(a.y / 66) * 100}cqh, 0) translate(-50%, -60%) scale(${a.age < 12 ? 0.67 : 1})`,
                 }}
                 onClick={() => edit(species.id)}
                 aria-label={species.name + ' · ' + action}
@@ -253,7 +252,7 @@ export function Farm({
                 <Sprite index={spriteIndex(species)} />
                 <i
                   style={{
-                    width: Math.min(100, a.energy) + '%',
+                    transform: `scaleX(${Math.min(100, a.energy) / 100})`,
                     background: a.energy < 25 ? '#ff754a' : '#afff62',
                   }}
                 />

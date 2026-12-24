@@ -47,6 +47,8 @@ function App() {
   const step = Math.floor(tick / ticksPerDay)
   const setStep = (day: number) => setTick(day * ticksPerDay)
   const [seed, setSeed] = useState(42)
+  const [computing, setComputing] = useState(false)
+  const [trialError, setTrialError] = useState(false)
   const [trials, setTrials] = useState<number | null>(null)
   const [playing, setPlaying] = useState(true)
   const [selected, select] = useState('')
@@ -84,9 +86,28 @@ function App() {
     if (!editor && dialog.current?.open) dialog.current.close()
   }, [editor])
 
+  useEffect(() => {
+    if (!computing) return
+    const worker = new Worker(new URL('./trials.worker.ts', import.meta.url), {
+      type: 'module',
+    })
+    worker.onmessage = ({ data }) => {
+      setTrials(data)
+      setComputing(false)
+    }
+    worker.onerror = () => {
+      setComputing(false)
+      setTrialError(true)
+    }
+    worker.postMessage(world)
+    return () => worker.terminate()
+  }, [world, computing])
+
   function update(next: World) {
     setWorld(next)
     setTrials(null)
+    setComputing(false)
+    setTrialError(false)
     setSeed(42)
     setPlaying(false)
     setStep(0)
@@ -517,20 +538,18 @@ function App() {
                 </p>
                 <button
                   className="primary-button"
-                  disabled={!world.species.length}
+                  disabled={!world.species.length || computing}
                   onClick={() => {
-                    let wins = 0
-                    for (let i = 0; i < 30; i++)
-                      if (
-                        survivors(simulate(world, 10000 + i, false).final) ===
-                        world.species.length
-                      )
-                        wins++
-                    setTrials(wins)
+                    setTrialError(false)
+                    setTrials(null)
+                    setComputing(true)
                   }}
                 >
-                  Simular 30 partidas
+                  {computing ? 'Calculando…' : 'Simular 30 partidas'}
                 </button>
+                {trialError && (
+                  <p role="alert">El cálculo falló. Vuelve a intentarlo.</p>
+                )}
                 {trials !== null && (
                   <p>
                     En {trials} de 30 partidas sobrevivieron todas las especies

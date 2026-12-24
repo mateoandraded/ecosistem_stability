@@ -80,7 +80,8 @@ export function simulate(world: World, seed = 42, record = true) {
   function capture() {
     if (record)
       history.push({
-        animals: animals.map((a) => ({ ...a })),
+        // Keep render order stable while the simulation shuffles turns.
+        animals: animals.map((a) => ({ ...a })).sort((a, b) => a.id - b.id),
         frame: frame(),
         births,
         hunts,
