@@ -46,14 +46,19 @@ export function Network({ world, frame, selected, select }: {
 
 export function Chart({ world, frames, step }: { world: World; frames: Frame[]; step: number }) {
   const maximum = Math.max(1, ...frames.flatMap(frame => Object.values(frame)))
-  return <svg className="chart" viewBox="0 0 760 160" role="img" aria-label="Proyección de poblaciones por paso">
+  const palette = ['#468447','#bc7c27','#bb563c','#357780','#855298','#4e63ad']
+  const dashes = ['none', '5 3']
+  return <><svg className="chart" viewBox="0 0 760 160" role="img" aria-label="Proyección de poblaciones por paso">
     {[15, 55, 95, 135].map(y => <line key={y} x1="36" x2="740" y1={y} y2={y} stroke="#dce5db" />)}
     <text x="0" y="20">{Math.ceil(maximum)}</text><text x="12" y="139">0</text>
     <text x="34" y="155">0</text><text x="722" y="155">{frames.length - 1}</text>
     <line x1={36 + 704 * step / (frames.length-1)} x2={36 + 704 * step / (frames.length-1)} y1="15" y2="135" stroke="#42634b" strokeDasharray="4 4"/>
-    {world.species.map((s, i) => <polyline key={s.id} fill="none" stroke={['#468447','#70a347','#bc7c27','#a55817','#bb563c','#8c3830'][i % 6]} strokeWidth="2"
+    {world.species.map((s, i) => <polyline key={s.id} fill="none" stroke={palette[i % palette.length]} strokeDasharray={dashes[Math.floor(i / palette.length)]} strokeWidth="2"
       points={frames.map((frame, t) => `${36 + 704 * t / (frames.length-1)},${135 - 120 * frame[s.id] / maximum}`).join(' ')}>
       <title>{s.name}</title></polyline>)}
-  </svg>
+  </svg><ul className="chart-key">{world.species.map((s, i) => <li key={s.id}>
+    <svg width="18" height="6" aria-hidden="true"><line x1="0" x2="18" y1="3" y2="3" stroke={palette[i % palette.length]} strokeDasharray={dashes[Math.floor(i / palette.length)]} strokeWidth="2"/></svg>
+    {s.name}
+  </li>)}</ul></>
 }
 
