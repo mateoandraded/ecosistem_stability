@@ -1,3 +1,4 @@
+import { simulate, ticksPerDay } from './life'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -17,7 +18,6 @@ import {
 import '@fontsource-variable/outfit'
 import '@fontsource/ibm-plex-mono/400.css'
 import {
-  forecast,
   horizon,
   presets,
   roles,
@@ -43,17 +43,25 @@ function App() {
   const [game, setGame] = useState(true)
   const [scenario, setScenario] = useState('Bosque andino')
   const [world, setWorld] = useState<World>(presets[scenario])
-  const [step, setStep] = useState(0)
-  const [playing, setPlaying] = useState(false)
+  const [tick, setTick] = useState(0)
+  const step = Math.floor(tick / ticksPerDay)
+  const setStep = (day: number) => setTick(day * ticksPerDay)
+  const [seed, setSeed] = useState(42)
+  const [trials, setTrials] = useState<number | null>(null)
+  const [playing, setPlaying] = useState(true)
   const [selected, select] = useState('')
   const [editor, setEditor] = useState<Editor>()
   const [source, setSource] = useState('')
   const [error, setError] = useState('')
   const [observation, setObservation] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
-  const frames = useMemo(() => forecast(world), [world])
+  const history = useMemo(() => simulate(world, seed).history, [world, seed])
+  const frames = useMemo(
+    () => history.filter((_, i) => i % ticksPerDay === 0).map((s) => s.frame),
+    [history],
+  )
   const score = useMemo(() => predict(trained.model, world), [world])
-  const frame = frames[step]
+  const frame = history[tick].frame
   const finalSurvivors = survivors(frames[horizon])
   const active = world.species.find((s) => s.id === selected)
   const validSource = world.species.find((s) => s.id === source)
@@ -63,8 +71,8 @@ function App() {
   useEffect(() => {
     if (!playing) return
     const timer = window.setInterval(
-      () => setStep((n) => Math.min(horizon, n + 1)),
-      220,
+      () => setTick((n) => Math.min(horizon * ticksPerDay, n + 1)),
+      180,
     )
     return () => window.clearInterval(timer)
   }, [playing])
@@ -78,6 +86,8 @@ function App() {
 
   function update(next: World) {
     setWorld(next)
+    setTrials(null)
+    setSeed(42)
     setPlaying(false)
     setStep(0)
     setObservation('')
@@ -86,6 +96,7 @@ function App() {
   function open(next: Editor) {
     setError('')
     setSource(consumers[0]?.id ?? '')
+    setPlaying(false)
     setEditor(next)
   }
 
@@ -159,6 +170,12 @@ function App() {
     <>
       {game ? (
         <Farm
+          snapshot={history[tick]}
+          reroll={() => {
+            setSeed(seed + 1)
+            setStep(0)
+            setPlaying(true)
+          }}
           world={world}
           frames={frames}
           step={step}
@@ -179,7 +196,10 @@ function App() {
             if (step === horizon) setStep(0)
             setPlaying(!playing)
           }}
-          lab={() => setGame(false)}
+          lab={() => {
+            setPlaying(false)
+            setGame(false)
+          }}
           info={() => open('method')}
           edit={(id) => {
             setPlaying(false)
@@ -490,23 +510,49 @@ function App() {
             {editor === 'method' ? (
               <div className="method">
                 <p>
-                  La simulación aplica crecimiento limitado, consumo y
-                  mortalidad. Una especie se considera extinta si su población
-                  cae por debajo de 1 individuo.
+                  Cada día tiene seis turnos. Los animales gastan energía,
+                  buscan alimento, huyen y pueden tener crías. Las plantas
+                  regeneran biomasa. La posición inicial y el azar cambian los
+                  encuentros. Semilla de esta partida · {seed}.
                 </p>
+                <button
+                  className="primary-button"
+                  disabled={!world.species.length}
+                  onClick={() => {
+                    let wins = 0
+                    for (let i = 0; i < 30; i++)
+                      if (
+                        survivors(simulate(world, 10000 + i, false).final) ===
+                        world.species.length
+                      )
+                        wins++
+                    setTrials(wins)
+                  }}
+                >
+                  Simular 30 partidas
+                </button>
+                {trials !== null && (
+                  <p>
+                    En {trials} de 30 partidas sobrevivieron todas las especies
+                    ({percentage(trials / 30)}).
+                  </p>
+                )}
                 <p>
-                  La GNN usa la población inicial y mensajes ponderados de
-                  presas y depredadores. Aprendió con {metrics.training}{' '}
-                  escenarios sintéticos. En {metrics.test} grafos de prueba
-                  obtuvo {percentage(metrics.accuracy)} de acierto y F1 de{' '}
+                  La GNN usa la distancia inicial, la población inicial y
+                  mensajes ponderados de presas y depredadores. Aprendió con{' '}
+                  {metrics.training} escenarios sintéticos. En {metrics.runs}{' '}
+                  partidas de {metrics.test} grafos de prueba obtuvo{' '}
+                  {percentage(metrics.accuracy)} de acierto y F1 de{' '}
                   {percentage(metrics.f1)} con un umbral de{' '}
                   {percentage(metrics.threshold)}. La clase mayoritaria obtiene{' '}
                   {percentage(metrics.baseline)} de acierto.
                 </p>
                 <p>
-                  El puntaje describe el modelo didáctico. La etiqueta se guarda
-                  localmente para revisión y el entrenamiento se ejecuta por
-                  separado.
+                  El error de Brier fue {metrics.brier.toFixed(3)} frente a{' '}
+                  {metrics.constantBrier.toFixed(3)} de una predicción
+                  constante. Menos es mejor. El puntaje describe el modelo
+                  didáctico. La etiqueta se guarda localmente para revisión y el
+                  entrenamiento se ejecuta por separado.
                 </p>
                 <div className="row-actions">
                   <button

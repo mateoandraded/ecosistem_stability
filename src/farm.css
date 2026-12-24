@@ -423,3 +423,86 @@
     animation: none !important;
   }
 }
+.farm .critter {
+  position: absolute;
+  width: clamp(30px, 5.1vw, 86px);
+  transform: translate(-50%, -60%);
+  filter: drop-shadow(0 4px 2px #39440966);
+}
+.running .critter {
+  transition:
+    left 180ms linear,
+    top 180ms linear;
+}
+.critter.right .sprite {
+  scale: -1 1;
+}
+.critter.baby {
+  scale: 0.67;
+  transform-origin: 0 0;
+}
+.critter i {
+  display: block;
+  height: 3px;
+  box-shadow: 0 0 0 1px #32481888;
+  border-radius: 4px;
+  margin: auto;
+}
+.critter em,
+.quantity {
+  position: absolute;
+  top: -5px;
+  right: 0;
+  background: #28482b;
+  color: #fff;
+  border-radius: 15px;
+  font-size: 13px;
+  padding: 2px 5px;
+  font-style: normal;
+}
+.critter em {
+  color: #ffeb8a;
+  pointer-events: none;
+}
+.quantity {
+  bottom: -5px;
+  top: auto;
+}
+.farm .reroll {
+  margin-top: 12px;
+  background: #ffffff24;
+  border-radius: 14px;
+  width: 100%;
+  font-size: 14px;
+  padding: 5px;
+}
+.farm .pasture {
+  isolation: isolate;
+}
+.farm .unit {
+  width: min(8vw, 11vh);
+}
+@media (max-width: 800px) and (orientation: portrait) {
+  .farm .pasture {
+    inset: max(29%, 215px) 4% 29%;
+  }
+  .farm .unit {
+    width: 16vw;
+  }
+  .farm .reroll {
+    margin-top: 5px;
+    padding: 3px;
+  }
+  .farm .prediction small {
+    font-size: 11px;
+  }
+  .critter em,
+  .quantity {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .running .critter {
+    transition: none;
+  }
+}

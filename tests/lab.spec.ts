@@ -17,6 +17,7 @@ test('edita el grafo y avanza la simulación', async ({ page }) => {
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/')
   await page.getByRole('button', { name: 'Laboratorio' }).click()
+  await page.getByLabel('Reiniciar tiempo').click()
   await expect(page.getByRole('heading', { name: 'Red trófica' })).toBeVisible()
   await page.getByRole('button', { name: 'Agregar especie' }).click()
   await page.getByLabel('Nombre').fill('Ocelote')
@@ -42,9 +43,10 @@ test('compara escenarios y guarda observaciones en móvil', async ({ page }) => 
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/')
   await page.getByRole('button', { name: 'Laboratorio' }).click()
+  await page.getByLabel('Reiniciar tiempo').click()
   await expect(page.getByText('6 / 6 sobreviven')).toBeVisible()
   await page.getByLabel('ESCENARIO').selectOption('Sin productores')
-  await expect(page.getByText('1 / 6 sobreviven')).toBeVisible()
+  await expect(page.getByText('0 / 6 sobreviven')).toBeVisible()
   await page.getByRole('button', { name: 'Cómo funciona' }).click()
   await page.getByRole('button', { name: 'Etiquetar inestable' }).click()
   await expect(page.getByRole('status')).toHaveText(
@@ -53,4 +55,35 @@ test('compara escenarios y guarda observaciones en móvil', async ({ page }) => 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     375,
   )
+})
+import { simulate } from '../src/life'
+import { presets } from '../src/eco'
+
+test('movimiento, energía, capturas y nacimientos son reproducibles', () => {
+  const world = presets['Bosque andino']
+  const run = simulate(world)
+  expect(simulate(world, 42, false).final).toEqual(run.final)
+  expect(simulate(world, 43, false).final).not.toEqual(run.final)
+  const last = run.history.at(-1)!
+  expect(last.births).toBeGreaterThan(0)
+  expect(last.hunts).toBeGreaterThan(0)
+  const actions = new Set(
+    run.history.flatMap((s) => s.animals.map((a) => a.action)),
+  )
+  for (const action of ['Huye', 'Persigue', 'Come', 'Busca alimento'])
+    expect(actions.has(action)).toBe(true)
+  for (const snap of run.history) {
+    for (const species of world.species.filter((s) => s.role !== 'Productor')) {
+      expect(
+        snap.animals.filter((a) => a.kind === world.species.indexOf(species))
+          .length,
+      ).toBe(snap.frame[species.id])
+    }
+  }
+})
+test('el panel compara 30 partidas', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /Modelo GNN/ }).click()
+  await page.getByRole('button', { name: 'Simular 30 partidas' }).click()
+  await expect(page.getByText(/de 30 partidas sobrevivieron/)).toBeVisible()
 })

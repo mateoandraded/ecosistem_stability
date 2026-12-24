@@ -1,3 +1,4 @@
+import { locations, type Snapshot } from './life'
 import { useState } from 'react'
 import {
   ArrowCounterClockwise,
@@ -47,7 +48,6 @@ const ids = [
   'puma',
   'wolf',
 ]
-const slots = [8, 11, 5, 6, 0, 3, 9, 10, 4, 7, 1, 2]
 const spriteIndex = (s: Species) =>
   ids.includes(s.id) ? ids.indexOf(s.id) : roles.indexOf(s.role) * 3
 function Sprite({ index }: { index: number }) {
@@ -63,6 +63,8 @@ function Sprite({ index }: { index: number }) {
 }
 
 interface Props {
+  snapshot: Snapshot
+  reroll: () => void
   world: World
   frames: Frame[]
   step: number
@@ -79,6 +81,8 @@ interface Props {
 }
 
 export function Farm({
+  snapshot,
+  reroll,
   world,
   frames,
   step,
@@ -95,24 +99,14 @@ export function Farm({
 }: Props) {
   const [pending, choose] = useState<number>()
   const [expanded, expand] = useState(false)
-  const frame = frames[step]
+  const frame = snapshot.frame
   const count = survivors(frame)
   const full = world.species.length >= 12
   const rescue =
     scenario === 'Rescate del conejo' &&
     !world.edges.some((e) => e.from === 'rabbit')
-  const occupied = new Set<number>()
-  const positions = world.species.map((s) => {
-    const slot =
-      s.slot ??
-      slots.find(
-        (i) =>
-          !occupied.has(i) && !world.species.some((other) => other.slot === i),
-      )!
-    occupied.add(slot)
-    return slot
-  })
-
+  const positions = locations(world)
+  const occupied = new Set(positions)
   function place(slot: number) {
     if (pending === undefined || occupied.has(slot) || full) return
     const level = Math.floor(pending / 3)
@@ -120,7 +114,7 @@ export function Farm({
       id: ids[pending],
       name: names[pending],
       role: roles[level],
-      population: [100, 30, 12][level],
+      population: [100, 5, 1][level],
       slot,
     }
     const species = world.species.map((s, i) => ({ ...s, slot: positions[i] }))
@@ -207,6 +201,9 @@ export function Farm({
             <CaretRight />
           </button>
         </div>
+        <button className="reroll" onClick={reroll}>
+          Nueva partida
+        </button>
       </section>
       <button className="glass prediction" onClick={info}>
         <strong>
@@ -221,8 +218,59 @@ export function Farm({
         <small>
           {count} de {world.species.length} con vida
         </small>
+        <small>
+          {snapshot.births} crías · {snapshot.hunts} capturas
+        </small>
       </button>
       <div className="pasture">
+        {pending === undefined &&
+          snapshot.animals.map((a) => {
+            const species = world.species[a.kind]
+            const action = a.age < 12 ? 'Cría' : a.action
+            return (
+              <button
+                className={
+                  'critter ' +
+                  (a.age < 12 ? 'baby ' : '') +
+                  (Math.cos(a.heading) > 0 ? 'right' : '')
+                }
+                key={'a' + a.id}
+                style={{
+                  left: a.x + '%',
+                  top: (a.y / 66) * 100 + '%',
+                  zIndex: Math.round(a.y) + 2,
+                }}
+                onClick={() => edit(species.id)}
+                aria-label={species.name + ' · ' + action}
+                title={
+                  species.name +
+                  ' · ' +
+                  action +
+                  ' · Energía ' +
+                  Math.round(a.energy)
+                }
+              >
+                <Sprite index={spriteIndex(species)} />
+                <i
+                  style={{
+                    width: Math.min(100, a.energy) + '%',
+                    background: a.energy < 25 ? '#ff754a' : '#afff62',
+                  }}
+                />
+                {['Huye', 'Come', 'Cría', 'Persigue'].includes(action) && (
+                  <em>
+                    {action === 'Cría'
+                      ? '♥'
+                      : action === 'Huye'
+                        ? '!'
+                        : action === 'Come'
+                          ? '+'
+                          : '◎'}
+                  </em>
+                )}
+              </button>
+            )
+          })}
         {Array.from({ length: 12 }, (_, slot) => {
           const i = positions.indexOf(slot)
           const species = world.species[i]
@@ -239,6 +287,8 @@ export function Farm({
                 <Plus />
               </button>
             )
+          if (pending === undefined && species.role !== 'Productor')
+            return <div key={slot} />
           const population = Math.round(frame[species.id])
           return (
             <button
@@ -308,7 +358,11 @@ export function Farm({
                 }}
               >
                 <Sprite index={i} />
-                {!unit && <Plus weight="bold" />}
+                {!unit ? (
+                  <Plus weight="bold" />
+                ) : (
+                  <b className="quantity">{Math.round(frame[unit.id])}</b>
+                )}
               </button>
             )
           })}
